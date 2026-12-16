@@ -74,8 +74,9 @@ def api_encode():
         fmt = request.form.get('format', 'pdf')
         name = (request.form.get('archive', 'ulds') or 'ulds').replace('/', '_')
         if fmt == 'pdf' or len(imgs) > 1:
+            import img2pdf
             buf = io.BytesIO()
-            imgs[0].save(buf, 'PDF', save_all=True, append_images=imgs[1:], resolution=cfg.dpi)
+            buf.write(img2pdf.convert([img for img in imgs]))
             buf.seek(0)
             return send_file(buf, mimetype='application/pdf', as_attachment=True,
                              download_name=name + '.pdf')
