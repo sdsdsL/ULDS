@@ -71,9 +71,13 @@ def _rs_enc(d, nsym):
 def _rs_dec(d, nsym):
     if not HAS_RS: raise RuntimeError("pip install reedsolo")
     bs = 255; r = reedsolo.RSCodec(nsym); n = (len(d)//bs)*bs; d = d[:n]
-    o = bytearray()
+    o = bytearray(); ok = 0
     for i in range(0, n, bs):
-        dec, _, _ = r.decode(d[i:i+bs]); o.extend(dec)
+        try:
+            dec, _, _ = r.decode(d[i:i+bs]); o.extend(dec); ok += 1
+        except Exception:
+            break
+    if ok == 0: raise ValueError("RS: ни один блок не декодирован")
     return bytes(o)
 
 def apply_ecc(d, cfg):
