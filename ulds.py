@@ -255,7 +255,7 @@ def _warp(img, cfg):
         M.append([x,y,1,0,0,0,-x*u,-y*u]); B.append(u)
         M.append([0,0,0,x,y,1,-x*v,-y*v]); B.append(v)
     co = np.linalg.solve(np.array(M, float), np.array(B, float))
-    return np.array(im2.transform((pw, ph), Image.PERSPECTIVE, co, Image.BILINEAR))
+    return np.array(im2.transform((pw, ph), Image.PERSPECTIVE, tuple(co), Image.BILINEAR))
 
 def sample_cells(arr, cfg):
     cols, rows = cfg.grid_size(); x0, y0, _, _ = cfg.data_area_px()
