@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ULDS Web Server — веб-интерфейс для ULDS v5.0."""
+"""ULDS Web Server — веб-интерфейс для ULDS v3.3."""
 import os, sys, io, zipfile, tempfile, hashlib, zlib, struct
 from flask import Flask, request, send_file, jsonify, Response
 from PIL import Image
@@ -78,9 +78,12 @@ def api_encode():
             blobs = []
             for img in imgs:
                 ibuf = io.BytesIO()
-                img.save(ibuf, format='PNG')
+                img.save(ibuf, format='PNG', dpi=(cfg.dpi, cfg.dpi))
                 blobs.append(ibuf.getvalue())
-            buf = io.BytesIO(img2pdf.convert(blobs))
+            # явный layout: страница в мм, по cfg.page_w_mm × page_h_mm
+            layout = img2pdf.get_layout_fun(
+                (img2pdf.mm_to_pt(cfg.page_w_mm), img2pdf.mm_to_pt(cfg.page_h_mm)))
+            buf = io.BytesIO(img2pdf.convert(blobs, layout_fun=layout))
             return send_file(buf, mimetype='application/pdf', as_attachment=True,
                              download_name=name + '.pdf')
         buf = io.BytesIO()
