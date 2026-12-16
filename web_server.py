@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ULDS Web Server — веб-интерфейс для ULDS v4.2."""
+"""ULDS Web Server — веб-интерфейс для ULDS v5.0."""
 import os, sys, io, zipfile, tempfile, hashlib, zlib, struct
 from flask import Flask, request, send_file, jsonify, Response
 from PIL import Image
