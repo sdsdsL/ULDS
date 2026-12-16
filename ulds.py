@@ -197,7 +197,7 @@ def encode_chunk_to_image(aid, page, total, off, chunk, torig, tcomp, sha, per_f
     cells = bytes_to_cells(ecc, cfg)
     cols, rows = cfg.grid_size(); dr = rows - 1; nc = len(cells)
     if nc > dr * cols: raise ValueError(f"too full {nc}>{dr*cols}")
-    full = np.zeros((rows*cols, cfg.channels), np.uint8)
+    full = np.full((rows*cols, cfg.channels), cfg.levels - 1, np.uint8)
     cal = np.arange(cols, dtype=np.uint8) % cfg.levels
     full[:cols, :] = cal[:, None]
     if cfg.channels == 3: full[cols:cols+nc] = cells
@@ -232,15 +232,17 @@ def _find_fids(arr, cfg):
     m = cfg.mm_to_px(cfg.margin_mm); f = cfg.mm_to_px(cfg.fiducial_mm)
     tol = cfg.mm_to_px(2)
     s, e = max(0, m-f-tol), m+tol
-    def c(r, ox, oy):
+    def c(r, ox, oy, use_x, use_y):
         bl = r < 128
         if not bl.any(): return None
         ys, xs = np.where(bl)
-        return (ox + float(xs.mean()) + 0.5, oy + float(ys.mean()) + 0.5)
-    tl = c(arr[s:e, s:e], s, s)
-    tr = c(arr[s:e, pw-e:pw-s], pw-e, s)
-    bl = c(arr[ph-e:ph-s, s:e], s, ph-e)
-    br = c(arr[ph-e:ph-s, pw-e:pw-s], pw-e, ph-e)
+        cx = (float(xs.min()) + f/2) if use_x == 'min' else (float(xs.max()) - f/2 + 1)
+        cy = (float(ys.min()) + f/2) if use_y == 'min' else (float(ys.max()) - f/2 + 1)
+        return (ox + cx, oy + cy)
+    tl = c(arr[s:e, s:e], s, s, 'min', 'min')
+    tr = c(arr[s:e, pw-e:pw-s], pw-e, s, 'max', 'min')
+    bl = c(arr[ph-e:ph-s, s:e], s, ph-e, 'min', 'max')
+    br = c(arr[ph-e:ph-s, pw-e:pw-s], pw-e, ph-e, 'max', 'max')
     return [tl, tr, bl, br]
 
 def _warp(img, cfg):
