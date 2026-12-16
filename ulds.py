@@ -236,7 +236,7 @@ def _find_fids(arr, cfg):
         bl = r < 128
         if not bl.any(): return None
         ys, xs = np.where(bl)
-        return (ox + float(xs.mean()), oy + float(ys.mean()))
+        return (ox + float(xs.mean()) + 0.5, oy + float(ys.mean()) + 0.5)
     tl = c(arr[s:e, s:e], s, s)
     tr = c(arr[s:e, pw-e:pw-s], pw-e, s)
     bl = c(arr[ph-e:ph-s, s:e], s, ph-e)
