@@ -287,18 +287,28 @@ def sample_cells(arr, cfg):
     return out
 
 def decode_page(img, cfg):
-    warr = _warp(img, cfg); cells = sample_cells(warr, cfg)
+    warr = _warp(img, cfg)
+    cells = sample_cells(warr, cfg)
     enc = cells_to_bytes(cells, cfg)
+    print("DBG enc[:8]:", enc[:8].hex(), "cells min/max/mean:",
+          int(cells.min()), int(cells.max()), round(float(cells.mean()), 2))
     for try_rep in (False, True):
         buf = enc[:len(enc)//2] if try_rep else enc
         try:
-            pl = remove_ecc(buf, cfg); hdr = parse_header(pl)
-            if bool(hdr["flags"] & F_REPEAT) != try_rep: continue
+            pl = remove_ecc(buf, cfg)
+            print("DBG try_rep", try_rep, "pl[:8] hex:", pl[:8].hex(), "len:", len(pl))
+            hdr = parse_header(pl)
+            print("DBG hdr flags:", hdr["flags"], "chunk_sz:", hdr["chunk_sz"], "crc:", hdr["crc"])
+            if bool(hdr["flags"] & F_REPEAT) != try_rep:
+                print("DBG F_REPEAT mismatch"); continue
             chunk = pl[HDR_SIZE:HDR_SIZE+hdr["chunk_sz"]]
-            if len(chunk) != hdr["chunk_sz"]: continue
-            if (hdr["flags"] & F_CRC) and (zlib.crc32(chunk) & 0xffffffff) != hdr["crc"]: continue
+            if len(chunk) != hdr["chunk_sz"]:
+                print("DBG chunk size mismatch:", len(chunk), hdr["chunk_sz"]); continue
+            if (hdr["flags"] & F_CRC) and (zlib.crc32(chunk) & 0xffffffff) != hdr["crc"]:
+                print("DBG crc mismatch"); continue
             return [(hdr, chunk)]
-        except Exception: continue
+        except Exception as e:
+            print("DBG err try_rep", try_rep, type(e).__name__, e); continue
     return []
 
 def decode_archive(images, cfg, verbose=False):
