@@ -310,9 +310,7 @@ def decode_archive(images, cfg, verbose=False):
             hdr, chunk = c[0]; pages[hdr["page"]] = (hdr, chunk)
             diag.append((i, f"p{hdr['page']}"))
         except Exception as e: diag.append((i, f"err:{e}"))
-        if not pages:
-        print("DIAG:", diag)
-        raise ValueError(f"ни одна страница не декодирована ({diag[:2]})")
+    if not pages: raise ValueError(f"ни одна страница не декодирована ({diag[:2]})")
     h0 = next(iter(pages.values()))[0]; exp = h0["total"]
     miss = [p for p in range(1, exp+1) if p not in pages]
     if miss: raise ValueError(f"нет страниц: {miss}")
