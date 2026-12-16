@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ULDS v4.2 — Universal Long Data Sheet (paper / plastic / metal / wood / glass 3D)"""
+"""ULDS v5.0 — Universal Long Data Sheet (paper / plastic / metal / wood / glass 3D)"""
 import argparse, sys, os, zlib, struct, hashlib, zipfile, io
 from dataclasses import dataclass
 import numpy as np
@@ -12,7 +12,7 @@ try:
 except ImportError:
     HAS_GLASS = False
 
-VERSION = "4.2"; MAGIC = b"ULDS"
+VERSION = "5.0"; MAGIC = b"ULDS"
 HDR_FMT = ">4sBBH8sIIQIQII16s"; HDR_SIZE = struct.calcsize(HDR_FMT)
 F_COMP, F_REPEAT, F_CRC, F_PERIODIC = 0x01, 0x02, 0x04, 0x08
 CMAGIC = b"UFILE1\x00"
