@@ -228,16 +228,19 @@ def encode_archive(data, cfg):
 
 def _find_fids(arr, cfg):
     if arr.ndim == 3: arr = arr.mean(axis=2)
-    ph, pw = arr.shape; m = cfg.mm_to_px(cfg.margin_mm); f = cfg.mm_to_px(cfg.fiducial_mm)
-    tol = cfg.mm_to_px(2); s, e = max(0, m-f-tol), m+tol
-    def c(r):
+    ph, pw = arr.shape
+    m = cfg.mm_to_px(cfg.margin_mm); f = cfg.mm_to_px(cfg.fiducial_mm)
+    tol = cfg.mm_to_px(2)
+    s, e = max(0, m-f-tol), m+tol
+    def c(r, ox, oy):
         bl = r < 128
         if not bl.any(): return None
-        ys, xs = np.where(bl); return (float(xs.mean()), float(ys.mean()))
-    tl = c(arr[s:e, s:e])
-    tr = c(arr[s:e, pw-e:pw-s]); tr = (pw-e+tr[0], tr[1]) if tr else None
-    bl = c(arr[ph-e:ph-s, s:e]); bl = (bl[0], ph-e+bl[1]) if bl else None
-    br = c(arr[ph-e:ph-s, pw-e:pw-s]); br = (pw-e+br[0], ph-e+br[1]) if br else None
+        ys, xs = np.where(bl)
+        return (ox + float(xs.mean()), oy + float(ys.mean()))
+    tl = c(arr[s:e, s:e], s, s)
+    tr = c(arr[s:e, pw-e:pw-s], pw-e, s)
+    bl = c(arr[ph-e:ph-s, s:e], s, ph-e)
+    br = c(arr[ph-e:ph-s, pw-e:pw-s], pw-e, ph-e)
     return [tl, tr, bl, br]
 
 def _warp(img, cfg):
